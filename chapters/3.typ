@@ -293,7 +293,7 @@ The parameterization of a Gaussian by its mean and covariance is called the *mom
 Here we will also discuss another parameterization, called *canonical parameterization*, or sometimes natural parameterization. Both parameterization, the moments and the canonical parameterization, are functionally equivalent in that a bijective mapping exists that transforms one into the other. However, they lead to filter algorithms with somewhat different computational characteristics.
 
 As we shall see, the canonical and the natural parameterization are best thought of as duals: what appears to be computationally easy in one parameterization is involved in the other, and vice versa.
-=== The Kalman filter
+=== The Kalman filter <sec:kalman_filter>
 Probably the best studied technique for implementing Bayes filters is the Kalman filter, or (KF).
 It was first invented as a technique for filtering and prediction in linear Gaussian systems, which will be defined here.
 
@@ -302,34 +302,34 @@ The Kalman filter represents beliefs by the moments parameterization: At time $t
 ==== Conditions for Gaussian posteriors
 Posteriors are Gaussian if the following three properties hold, in addition to the Markov assumptions of the Bayes filter.
 1. The *state transition probability* $p(x_t | u_t, x_(t-1))$ must be a *linear function* in its arguments with added Gaussian noise.
-  
-  This is expressed by the following equation:
-  $ x_t = A_t x_(t-1) + B_t u_t + epsilon t $<eq:LinearStateTransition>
-	Where $
-	x_t = vec(x_(1,t), x_(2,t), dots.v, x_(n,t)) 
-	x_(t-1) = vec(x_(1,t-1), x_(2,t-1), dots.v, x_(n,t-1)) 
-	u_t = vec(u_(1,t), u_(2,t), dots.v, u_(m,t)) $ 
-	are respectively the state vector at time $t$ and time $t-1$, and the control vector at time $t$.
-	$A_t in mat_(n times n)$ and $B_t in mat_(n times m)$ are matrices.
-	By multiplying the state and control vector with the matrices $A_t$ and $B_t$, respectively, the state transition function becomes linear in its arguments. Thus, Kalman filters assume linear system dynamics.
 
-	The random variable $epsilon t$ is a Gaussian random vector that models the *uncertainty introduced by the state transition*. It is of the same dimension as the state vector. Its mean is zero, and its covariance will be denoted $R_t$.
-	
-	A state transition probability of the form shown in @eq:LinearStateTransition is called a *linear Gaussian*, to reflect the fact that it is linear in its arguments with additive Gaussian noise.
+This is expressed by the following equation:
+$ x_t = A_t x_(t-1) + B_t u_t + epsilon t $<eq:LinearStateTransition>
+Where $
+x_t = vec(x_(1,t), x_(2,t), dots.v, x_(n,t)) 
+x_(t-1) = vec(x_(1,t-1), x_(2,t-1), dots.v, x_(n,t-1)) 
+u_t = vec(u_(1,t), u_(2,t), dots.v, u_(m,t)) $ 
+are respectively the state vector at time $t$ and time $t-1$, and the control vector at time $t$.
+$A_t in mat_(n times n)$ and $B_t in mat_(n times m)$ are matrices.
+By multiplying the state and control vector with the matrices $A_t$ and $B_t$, respectively, the state transition function becomes linear in its arguments. Thus, Kalman filters assume linear system dynamics.
 
-	@eq:LinearStateTransition defines the state transition probability $p(x_t | u_t, x_(t-1))$. This probability is obtained by plugging @eq:LinearStateTransition into the definition of the multivariate normal distribution (see @eq:MultivariateNormalDistribution). 
-	
-	The mean of the posterior state is given by $A_t x_(t-1) + B_t u_t$ and the covariance by $R_t$:
-	$ p(x_t | u_t, x_(t-1)) = & det(2pi R_t)^(-1/2) dot\ & exp(-1/2 (x_t - A_t x_(t-1) + B_t u_t)^T R_t^(-1) (x_t - A_t x_(t-1) + B_t u_t)) $
-	1. The *measurement probability* $p(z_t | x_t)$ must also be *linear* in its arguments, with added Gaussian noise:
-	$ z_t = C_t x_t + delta_t $<eq:LinearMeasurement>
-	Here $C_t$ is a matrix of size $k times n$, where $k$ is the dimension of the measurement vector $z_t$. The vector $delta_t$ describes the measurement noise. The distribution of $delta_t$ is a multivariate Gaussian with zero mean and covariance $Q_t$.
+The random variable $epsilon t$ is a Gaussian random vector that models the *uncertainty introduced by the state transition*. It is of the same dimension as the state vector. Its mean is zero, and its covariance will be denoted $R_t$.
+
+A state transition probability of the form shown in @eq:LinearStateTransition is called a *linear Gaussian*, to reflect the fact that it is linear in its arguments with additive Gaussian noise.
+
+@eq:LinearStateTransition defines the state transition probability $p(x_t | u_t, x_(t-1))$. This probability is obtained by plugging @eq:LinearStateTransition into the definition of the multivariate normal distribution (see @eq:MultivariateNormalDistribution). 
+
+The mean of the posterior state is given by $A_t x_(t-1) + B_t u_t$ and the covariance by $R_t$:
+$ p(x_t | u_t, x_(t-1)) = & det(2pi R_t)^(-1/2) dot\ & exp(-1/2 (x_t - A_t x_(t-1) + B_t u_t)^T R_t^(-1) (x_t - A_t x_(t-1) + B_t u_t)) $
+2. The *measurement probability* $p(z_t | x_t)$ must also be *linear* in its arguments, with added Gaussian noise:
+$ z_t = C_t x_t + delta_t $<eq:LinearMeasurement>
+Here $C_t$ is a matrix of size $k times n$, where $k$ is the dimension of the measurement vector $z_t$. The vector $delta_t$ describes the measurement noise. The distribution of $delta_t$ is a multivariate Gaussian with zero mean and covariance $Q_t$.
 
 	The measurement probability is thus given by the following multivariate normal distribution:
 	$ p(z_t | x_t) =  det(2pi Q_t)^(-1/2) dot exp(-1/2 (z_t - C_t x_t)^T Q_t^(-1) (z_t - C_t x_t)) $
-	2. The initial belief $"bel"(x_0)$ must be a Gaussian distribution.
-  We will denote the mean of this belief by $mu_0$ and the covariance by $Sigma_0$:
-	$ "bel"(x_0)=p(x_0)= det(2pi Sigma_0)^(-1/2) dot exp(-1/2 (x_0 - mu_0)^T Sigma_0^(-1) (x_0 - mu_0)) $
+3. The initial belief $"bel"(x_0)$ must be a Gaussian distribution.
+We will denote the mean of this belief by $mu_0$ and the covariance by $Sigma_0$:
+$ "bel"(x_0)=p(x_0)= det(2pi Sigma_0)^(-1/2) dot exp(-1/2 (x_0 - mu_0)^T Sigma_0^(-1) (x_0 - mu_0)) $
 These three assumptions are sufficient to ensure that the posterior $"bel"(x_t)$ is always a Gaussian, for any point in time $t$. The proof is not trivial and will not be discussed here.
 ==== The algorithm
 #figure(
@@ -339,7 +339,7 @@ pseudocode-list(line-gap: 1em)[
 	+ $overline(Sigma)_t = A_t Sigma_(t-1) A_t^T + R_t$
 	+ $K_t = overline(Sigma)_t C_t^T (C_t overline(Sigma)_t C_t^T + Q_t)^(-1)$
 	+ $mu_t = overline(mu)_t + K_t (z_t - C_t overline(mu)_t)$
-	+ $Sigma_t = (I - K_t C_t) overline(Sigma)_t$
+	+ $Sigma_t = (I d - K_t C_t) overline(Sigma)_t$
 	+ *return* $mu_t,Sigma_t$
 ],caption:"The Kalman filter algorithm for linear Gaussian state transitions and measurements") <alg:kalman_filter>
 Kalman filters represent the belief $"bel"(x_t)$ at time $t$ by the mean $mu_t$ and the covariance $Sigma_t$.
@@ -834,7 +834,7 @@ Since beliefs are represented by sets of particles, this means that particle fil
 #figure(
 	pseudocode-list(line-gap: 1em)[
 	+ *Algorithm Particle_filter*($cal(X)_(t-1), u_t, z_t$)
-		+ $overline(cal(X)_(t))= cal(X)_(t-1) = emptyset$
+		+ $overline(cal(X)_(t))= cal(X)_(t) = emptyset$
 		+ *for* $m = 1$ to $M$:
 			+ sample $x_t^([m]) tilde p(x_t|u_t, x_(t-1)^([m]))$
 			+ $w_t^([m]) = p(z_t|x_t^([m]))$
@@ -882,7 +882,7 @@ Here $w(x) = f(x)/g(x)$ is a weighting factor that accounts for the “mismatch�
 The importance sampling algorithm utilizes this transformation.
 @fig:importance-sampling(a) shows a density function $f$ of a probability distribution, which henceforth will be called the *target distribution*.
 As before, what we would like to achieve is to obtain a sample from $f$. However, sampling from $f$ directly shall be impossible. We instead generate particles from a density $g$ in @fig:importance-sampling(b) . The distribution that corresponds to the density $g$ is called *proposal distribution*.
-#note[The density $g$ must be such that $f (x) > 0$ implies $g (x) > 0$, so that there is a non-zero probability to generate a particle when sampling from $g $for any state that might be generated by sampling from $f$.]
+#note[The density $g$ must be such that $f (x) > 0$ implies $g (x) > 0$, so that there is a non-zero probability to generate a particle when sampling from $g$ for any state that might be generated by sampling from $f$.]
 However,
 the resulting particle set, shown at the bottom of @fig:importance-sampling(b), is not distributed according to the target distribution $f$. Instead, it is distributed according to the proposal distribution $g$, is distributed
 according to $g$, not to $f$ . In particular, for any interval $A subset.eq "dom"(X)$ the empirical count of particles that fall into $A$ converges to the integral of $g$ under $A$.
@@ -957,12 +957,12 @@ state transition is deterministic, no new states will be introduced in the forwa
 The result is quite daunting: With probability one, $M$ identical copies of a single particle will survive; the diversity will
 disappear due to the repetitive resampling. To an outside observer, it may appear that the robot has uniquely determined the world state, an apparent contradiction to the fact that the robot possesses no sensors.]
 This example hints at another limitation of particle filters with important practical ramifications. In particular, the resampling process induces a loss of diversity in the particle population, which in fact manifests itself as approximation error: Even though the variance of the particle set itself decreases, the variance of the particle set as an estimator of the true belief increases.
-#note[Controlling this variance, or error, of the particle lter is essential for any practical implementation.]
+#note[Controlling this variance, or error, of the particle filter is essential for any practical implementation.]
 There exist two major strategies for *variance reduction*.
 - First, one may *reduce the frequency at which resampling takes place*. When the state is known to be static $(x_t = x_(t-1) )$ one should never resample. 
   
   This is the case, for example, in mobile robot localization: When the robot stops, resampling should be suspended (and in fact it is usually a good idea to suspend the integration of measurements as well). 
-  #note[Even if the state changes, it is often a good idea to reduce the frequency of resampling.] Multiple measurements can always be integrated via multiplicatively updating the importance factor as noted above. More specically, it maintains the importance weight in memory and updates them as follows:
+  #note[Even if the state changes, it is often a good idea to reduce the frequency of resampling.] Multiple measurements can always be integrated via multiplicatively updating the importance factor as noted above. More specifically, it maintains the importance weight in memory and updates them as follows:
   $ w_t^[m]=cases(1 &"if resampling took place",p(z_t|x_t^[m])w_(t-1)^([m]) &"if no resampling took place") $
 	The choice of when to resample is intricate and requires practical experience:
 	- Resampling too often increases the risk of losing diversity. 
