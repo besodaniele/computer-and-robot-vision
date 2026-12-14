@@ -225,7 +225,7 @@ pseudocode-list(line-gap: 1em)[
 		+ $overline("bel")(x_t) = integral p(x_t | x_(t-1), u_t) dot "bel"(x_(t-1)) d x_(t-1)$
 		+ $"bel"(x_t) = eta dot p(z_t | x_t) dot overline("bel")(x_t)$
 	+ *return* $"bel"(x_t)$
-],caption:"The general algorithm for bayes filter")<alg:bayes_filter>
+],caption:"The general algorithm for bayes filter",kind:"algorithm")<alg:bayes_filter>
 The algorithm showns in @alg:bayes_filter is recursive, $"bel"(x_t)$ at time $t$ is calculated from the belief $"bel"(x_(t-1))$ at time $t-1$. Its input is the previous belief $"bel"(x_(t-1))$, the most recent control $u_t$ and the measurement $z_t$, and its output is the new belief $"bel"(x_t)$.
 The Bayes filter algorithm possesses two essential steps:
 
@@ -341,7 +341,7 @@ pseudocode-list(line-gap: 1em)[
 	+ $mu_t = overline(mu)_t + K_t (z_t - C_t overline(mu)_t)$
 	+ $Sigma_t = (I d - K_t C_t) overline(Sigma)_t$
 	+ *return* $mu_t,Sigma_t$
-],caption:"The Kalman filter algorithm for linear Gaussian state transitions and measurements") <alg:kalman_filter>
+],caption:"The Kalman filter algorithm for linear Gaussian state transitions and measurements",kind:"algorithm") <alg:kalman_filter>
 Kalman filters represent the belief $"bel"(x_t)$ at time $t$ by the mean $mu_t$ and the covariance $Sigma_t$.
 
 The input of the Kalman filter is the belief at time $t - 1$, represented by $mu_(t-1)$ and $Sigma_(t-1)$.
@@ -461,7 +461,7 @@ pseudocode-list(line-gap: 1em)[
 		+ $mu_t = overline(mu)_t + K_t (z_t - h(overline(mu)_t))$
 		+ $Sigma_t = (I - K_t H_t) overline(Sigma)_t$
 		+ *return* $mu_t,Sigma_t$
-],caption:"The extended Kalman filter algorithm for nonlinear state transitions and measurements") <alg:extended_kalman_filter>
+],caption:"The extended Kalman filter algorithm for nonlinear state transitions and measurements",kind:"algorithm") <alg:extended_kalman_filter>
 In many ways, this algorithm is similar to the Kalman filter algorithm. The most important differences are summarized by the following table:
 #table(
 	columns: (auto, auto, auto),
@@ -574,7 +574,7 @@ pseudocode-list(line-gap: 1em)[
     + $mu_t = overline(mu)_t + K_t (z_t - hat(z)_t)$
     + $Sigma_t = overline(Sigma)_t - K_t S_t K_t^T$
     + *return* $mu_t,Sigma_t$
-],caption:"The unscented Kalman filter algorithm") <alg:unscented_kalman_filter>
+],caption:"The unscented Kalman filter algorithm",kind:"algorithm") <alg:unscented_kalman_filter>
 The UKF algorithm utilizing the unscented transform is presented in @alg:unscented_kalman_filter.
 The input and output are identical to the EKF algorithm. 
 - Line 2 determines the sigma points of the previous belief using @eq:ukf-sigma-points, with $gamma$ short for $sqrt(n) + lambda$. 
@@ -638,7 +638,7 @@ pseudocode-list(line-gap: 1em)[
 
 		+ $xi_t =  C_t^T Q_t^(-1) z_t + overline(xi)_t$
 		+ *return* $xi_t, Omega_t$
-],caption:"The information filter algorithm for linear Gaussian state transitions and measurements") <alg:information_filter>
+],caption:"The information filter algorithm for linear Gaussian state transitions and measurements",kind:"algorithm") <alg:information_filter>
 Its input is a Gaussian in its canonical parameterization $xi_(t-1)$ and $Omega_(t-1)$, representing the belief at time $t - 1$. Just like all Bayes filters, its input includes the control $u_t$ and the measurement $z_t$. The output are the parameters $xi_t$ and $Omega_t$ of the updated Gaussian.
 The update involves matrices $A_t$, $B_t$, $C_t$, $R_t$, and $Q_t$. Those were defined in @eq:LinearStateTransition and @eq:LinearMeasurement, and are identical to the matrices used in the Kalman filter algorithm.
 Here $R_t$ and $Q_t$ are the covariances of the zero-mean noise variables $epsilon_t$ and$delta_t$, respectively.
@@ -664,7 +664,7 @@ The extended information filter, or EIF, extends the information filter to the n
 		+ $Omega_t = overline(Omega)_t + H_t^T Q_t^(-1) H_t$
 		+ $xi_t = overline(xi)_t + H_t^T Q_t^(-1) (z_t - h(overline(mu)_t) + H_t overline(mu)_t)$
 		+ *return* $xi_t, Omega_t$
-	]
+	],kind:"algorithm"
 )
 The prediction is realized in lines 2 through 4, and the measurement update in lines 5 through 7.
 These update equations are largely analog to the linear information filter, with the functions $g$ and $h$ (and their Jacobian $G_t$ and $H_t$) replacing the parameters of the linear model $A_t$, $B_t$, and $C_t$. As before, $g$ and $h$ specify the nonlinear state transition function and measurement function, respectively. 
@@ -720,7 +720,7 @@ The algorithm is therefore identical to the one in @alg:bayes_filter, except tha
 			+ $ overline(p)_(k,t) = sum_i p(X_t = k | u_t, X_(t-1) = x_i) p_(i,t-1)$
 			+ $p_(k,t) = eta p(z_t | X_t = k) overline(p)_(k,t)$
 			+ *return* ${p_(k,t)}$
-	],caption:"The discrete Bayes filter algorithm") <alg:discrete_bayes_filter>
+	],caption:"The discrete Bayes filter algorithm",kind:"algorithm") <alg:discrete_bayes_filter>
 The variables $x_i$ and $x_k$ denote individual states, of which
 there may only be finitely many. The belief at time $t$ is an assignment of a probability to each state $x_k$, denoted $p_(k,t)$.
 
@@ -787,7 +787,7 @@ $ l(x) := log p(x)/(1-p(x)) $
 		+ *Algorithm Binary_Bayes_filter*($l_(t-1), z_t$):
 			+ $l_t = l_(t-1) + log p(z_t | x)/(1-p(x|z_t)) - log p(x)/(1-p(x))$
 			+ *return* $l_t$
-	],caption:"The binary Bayes filter algorithm"
+	],caption:"The binary Bayes filter algorithm",kind:"algorithm"
 )<alg:binary_bayes_filter>
 In @alg:binary_bayes_filter we show the basic update rule.
 This algorithm is additive; in fact, any algorithm that increments and decrements a variable in response to measurements can be interpreted as a Bayes filter in log odds form.
@@ -843,7 +843,7 @@ Since beliefs are represented by sets of particles, this means that particle fil
 			+ draw $i$ with probability $prop w_t^([i])$
 			+ add $x_t^([i])$ to $cal(X)_(t)$
 		+ return $cal(X)_(t)$  
-  	],caption:"The particle filter algorithm"
+	],caption:"The particle filter algorithm",kind:"algorithm"
 )<alg:particle_filter>
 In @alg:particle_filter we show the most basic variant of the particle filter algorithm.
 
@@ -983,7 +983,7 @@ There exist two major strategies for *variance reduction*.
 						+ $c = c + w_t^[i]$
 					+ *add* $x_t^[i]$ *to* $overline(cal(X))_(t)$
 				+ *return* $overline(cal(X))_t$
-	])<alg:low_variance_sampler>
+	],kind:"algorithm")<alg:low_variance_sampler>
   Instead of choosing $M$ random numbers and selecting those particles that correspond to these random numbers, this algorithm computes a single random number and selects samples according to this number but still with a probability proportional to the sample weight. This is achieved by drawing a random number $r$ in the interval $[0; M^(-1) ]$, where $M$ is the number of samples to be drawn at time $t$. The algorithm then selects particles by repeatedly adding the fixed amount $M^(-1)$ to $r$ and by choosing the particle that corresponds to the resulting number. Any number $U in [0; 1]$ points to exactly one particle, namely particle $i$ for which the following holds:
   $ i = min_j sum_(m=1)^j w_t^[m] >= U $
 

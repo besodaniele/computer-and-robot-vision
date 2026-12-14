@@ -27,6 +27,7 @@
 #set figure(numbering: (n, ..) => {
   numbering("1.1", counter(heading).get().first(), n)
 })
+#show figure.where(kind: "algorithm"): set figure(supplement: [Algorithm])
 #show figure.caption: it => {
   set text(size: 9pt)
   let pattern = "^[^:]+" + sym.space.nobreak + "[\d.]+"
@@ -40,6 +41,7 @@
   counter(figure.where(kind: image)).update(0)
   counter(figure.where(kind: table)).update(0)
   counter(figure.where(kind: raw)).update(0)
+  counter(figure.where(kind: "algorithm")).update(0)
   it
 }
 // outline

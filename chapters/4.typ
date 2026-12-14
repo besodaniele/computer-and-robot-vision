@@ -1,5 +1,5 @@
 #import "@preview/scholia:0.1.0": *
-#import "@preview/cetz:0.4.2":draw,canvas
+#import "@preview/cetz:0.4.2"
 #import "@preview/lovelace:0.3.1": *
 
 Up until now, we just talked about computation on single images or images that were taken simultaneously. In this chapter, we focus on the processing of images *over time*. More precisely, we are interested on the visual information that can be extracted from the spatial and temporal changes occurring in a *sequence of images*.
@@ -25,8 +25,9 @@ Including the temporal dimension in image analysis is important for several reas
 #example[Computing time-to-impact][
 	Visual motion also lets us compute useful properties of the 3-D world with very little knowledge about it.
 	Consider a planar version of the pinhole camera model, and a vertical bar perpendicular to the optical axis, travelling towards the camera with constant velocity. It is possible to compute the time $tau$ taken by the bar to reach the camera *only from image information*, that is without knowing the size of speed of the bar. 
-	#canvas({
-  import draw: *
+	#figure(
+	cetz.canvas({
+  import cetz.draw: *
 
   // Coordinates
   let x-eye = 0
@@ -63,7 +64,7 @@ Including the temporal dimension in image analysis is important for several reas
     stroke: 1.5pt,
     mark: (end: "triangle", fill: black, size: 0.15)
   )
-  content((x-rod-0 - 0.85, h-rod + 0.78), $#text[*v*]$)
+  content((x-rod-0 - 0.85, h-rod + 0.78), $bold("v")$)
 
   // Dimension: f
   let y-f = -0.6
@@ -94,7 +95,7 @@ Including the temporal dimension in image analysis is important for several reas
     mark: (symbol: "triangle", fill: black, size: 0.12)
   )
   content(((x-lens + x-rod-t) / 2, y-dt - 0.38), $D_0 - v t$)
-})
+}))
 	Let $L$ be the real size of the bar and $V$ be its constant velocity, let $f$ be the focal length of the camera. The origin of the reference frame is the projection center. If the position of the bar on the optical axis is $D(0)=D_0$ at time $t=0$, then at time $t$ its position is $D(t)=D_0-V t$. Then, we can compute the time to impact $tau$ as $tau = V/D$.
 	$l(t)$ is the apparent size of the bar at time $t$ on the image plane, and is given by $l(t)= f L/D$. We can derive $l(t)$ with respect to $t$: $l'(t) = -f (L V)/ D^2 $. Then, $tau = l(t)/(l'(t))$. Both $l(t)$ and $l'(t)$ can be measured from the image sequence, and therefore $tau$ can be computed without knowing anything about the 3-D world.
 ]
@@ -133,9 +134,10 @@ We will work in the camera reference frame, ignoring the image reference frame a
 Here we propose the notation that will be used onward.
 Let $P=(X,Y,Z)^T$ be a 3-D point in the camera reference frame. 
 
-The projection center in in the origin, the optical axis is the $Z$-axis, $f$ is the focal length. 
+The projection center is in the origin, the optical axis is the $Z$-axis, $f$ is the focal length. 
 
 The image of a scene point $P$ is the point $p=f P/Z$.
+
 As usual, the third coordinate of the image point is always $f$, so we just write $p=(x,y)^T$.
 
 The relative motion between $P$ and the camera can be described as
@@ -151,7 +153,7 @@ $
 To obtain the relation between the velocity of $P$ in space and the corresponding velocity of $p$ on the image plane, we take the time derivative of both sides of the projection equation $p=f P/Z$ #footnote[The time derivative of a time varying vector is the 3D vector whose components are the time derivatives of the corresponding components of the original vector].
 The motion field *v* is given by the *basic equation of the motion field*:
 $ 
-#text[*v*]= (d p)/(d t) = f d /(d t) (P/Z) = f (Z (d P)/(d t)-P (d Z)/(d t))/Z^2=  f (Z V - V_z P)/Z^2
+bold("v")= (d p)/(d t) = f d /(d t) (P/Z) = f (Z (d P)/(d t)-P (d Z)/(d t))/Z^2=  f (Z V - V_z P)/Z^2
 $
 Which can be rewritten as
 $
@@ -162,11 +164,11 @@ $
 ]
 In particular:
 $
-v_x^T &= (T_z x - T_x f)/Z  quad  v_x^omega = -omega_y f + omega_z y + (omega_x x y)/f  - (omega_y x^2)/f\ 
+v_x^T &= (T_z x - T_x f)/Z  quad quad quad v_x^omega = -omega_y f + omega_z y + (omega_x x y)/f  - (omega_y x^2)/f\ 
 
-v_y^T &= (T_z y - T_y f)/Z  quad  v_y^omega = omega_x f + omega_z x -(omega_y x y)/f+ (-omega_x y^2)/f
+v_y^T &= (T_z y - T_y f)/Z  quad quad quad v_y^omega = omega_x f + omega_z x -(omega_y x y)/f+ (-omega_x y^2)/f
 $
-Since the component of the motion field among the optical axis is alway equal to zero, we can write the motion field as $#text[*v*] = (v_x,v_y)^T$.
+Since the component of the motion field among the optical axis is alway equal to zero, we can write the motion field as $bold("v") = (v_x,v_y)^T$.
 Notice that in the rotation part of the motion field, the terms depending on the angular velocity $omega$ and depth $Z$ are decoupled. This gives us an important property 
 #proposition[The part of the motion field that depends on angular velocity does not carry information about the depth of the scene.]
 ==== Comparison between stereo and motion
@@ -207,8 +209,8 @@ $<eq:motion_field_pure_translation>
   stack(
     dir: ttb,
     spacing: 8pt,
-    canvas(length: 1cm, {
-      import draw: *
+    cetz.canvas(length: 1cm, {
+      import cetz.draw: *
 
       // Outer bounding frame
       rect((-2.2, -2.2), (2.2, 2.2), stroke: 0.7pt + black)
@@ -327,32 +329,56 @@ Under most circumstances, the apparent brightness of moving objects remains cons
 $
 (d E)/(d t) = 0
 $
-Where $E$ is a function of both the spatial coordinates of the image plane, $x$ and $y$, and of time $t$. $E=E(x,y,t)$. Since $x$ and $y$ are function of $t$, the #underline[total] derivative of the above equation should not be confused with the partial derivative $(partial E)/(partial t)$.
+Where $E$ is a function of both the spatial coordinates of the image plane, $x$ and $y$, and of time $t$, $E=E(x,y,t)$. 
+#definition[$(d E)/(d t)$ *Lagrangian / Object-Tracking View*][
+
+	The total derivative $(d E)/(d t)$ measures the rate of change of brightness of a specific physical point on a moving object as you follow it through the image plane.
+
+	Because the physical point moves across the image sensor over time, its image coordinates are functions of time. We assume that the brightness of the physical point remains constant as it moves, which means $E(x,y,t)$ is constant over time, therefore $(d E)/(d t) = 0$.
+]
+
+
+#remark[Since $x$ and $y$ are function of $t$, the #underline[total] derivative of the above equation should not be confused with the partial derivative $(partial E)/(partial t)$.]
+
+#definition[$(partial E)/(partial t)$ *Eulerian / Fixed-Point View*][
+
+	The partial derivative $(partial E)/(partial t)$ measures the rate of change of brightness at a single, stationary pixel $(x_0, y_0)$ over time. 
+	
+	The spatial coordinates $x$ and $y$ are treated as fixed constants. In this case, we are staring at one specific spot on the camera sensor and watching the intensity value fluctuate as objects pass across it.
+
+	Even if a moving object's surface brightness never changes, a stationary pixel will see a dark background at $t_1$ and a bright object at $t_2$. Thus, $(partial E)/(partial t)$ is generally non-zero whenever edges or textures move across the frame.
+]
 
 Via the chain rule of differentiation, the total temporal derivative is:
 $ 
-(d E(x(t), y(t), t))/(d t)= (partial E)/(partial x) (d x)/(d t) + (partial E)/(partial y) (d y)/(d t) + (partial E)/(partial t)=0
+(d E(x(t), y(t), t))/(d t)= underbrace((partial E)/(partial x) (d x)/(d t) + (partial E)/(partial y) (d y)/(d t),"Change due to spatial motion") + underbrace((partial E)/(partial t),"Change at fixed pixel")=0
 $
-The partial spatial derivatives of the image brightness, $(partial E)/(partial x)$ and $(partial E)/(partial y)$, are simply the components of the spatial image gradient, $gradient E$, and temporal derivatives, $(d x)/(d t)$ and $(d y)/(d t)$, the components of the motion field *v*. By knowing this, we can rewrite the above equation as:
-#definition[Image Brightness Constancy Equation][
+#remark[
+Please note that:
+- The partial spatial derivatives of the image brightness, $(partial E)/(partial x)$ and $(partial E)/(partial y)$, are simply the components of the spatial image gradient, $gradient E$.
+- The temporal derivatives, $(d x)/(d t)$ and $(d y)/(d t)$, the components of the motion field *v*.]
+
+By knowing this, we can rewrite the above equation as:
+#definition[*Image Brightness Constancy Equation*][
+
 	Given the image brightness $E(x,y,t)$ and the motion field *v*, the image brightness constancy equation is:
 	$
-	(gradient E)^T #text[*v*] + E_t = 0
+	(gradient E)^T bold("v") + E_t = 0
 	$<eq:brightness_constancy_equation>
 	Where $E_t = (partial E)/(partial t)$ is the temporal derivative of the image brightness.
 ]
 === The aperture problem
-We ask ourselves how much of the motion field can be determined using @eq:brightness_constancy_equation. The answer is that *only* the component in the direction of the spatial image gradient #footnote[sometimes also called the normal component, because the spatial image gradient is normal to the spatial direction along which image intensity remains constant], $v_n$ can be.
+We ask ourselves how much of the motion field can be determined using @eq:brightness_constancy_equation. The answer is that *only* the component in the direction of the spatial image gradient #footnote[sometimes also called the *normal component*, because the spatial image gradient is normal to the spatial direction along which image intensity remains constant], $v_n$ can be.
 We can also see this analytically by isolating the measurable quantities in @eq:brightness_constancy_equation:
 $
-- E/ norm(gradient E) = ((gradient E)^T #text[*v*])/ norm(gradient E) = v_n
+- E/ norm(gradient E) = ((gradient E)^T bold("v"))/ norm(gradient E) = v_n
 $
 #proposition[The aperture problem][
 	The component of the motion field in the direction orthogonal to the spatial image gradient is not constrained by the image brightness constancy equation.
 ]
 #figure(
-  canvas({
-	import draw: *
+  cetz.canvas({
+	import cetz.draw: *
     // Geometry constants
     let r = 0.65         // Aperture radius
     let theta = -68deg   // Line angle (pointing down-right)
@@ -470,7 +496,7 @@ The aperture problem can be visualized as follows. Imagine to observe a thin, bl
 #remark[
 	Notice that the parallel between @eq:brightness_constancy_equation and @fig:aperture_problem is not perfect.
 	
-	@eq:brightness_constancy_equation relates the image gradient and the motion field at the _same_ image point, thereby establishing a constraint on an infinitely small spatial support, instead, @fig:aperture_problem describes a state over a small but finite spatial region. This suggests that a possible strategy to solve the aperture problem is to look at the spatial and temporal variations of the image brightness over a neighborhood of each image point.
+	@eq:brightness_constancy_equation relates the image gradient and the motion field at the _same_ image point, thereby establishing a constraint on an infinitely small spatial support, instead, @fig:aperture_problem describes a state over a small but finite spatial region. This suggests that a possible strategy to solve the aperture problem is to *look at the spatial and temporal variations of the image brightness over a neighborhood of each image point*.
 ]
 === Validity of the image brightness constancy equation: optical flow
 How well does @eq:brightness_constancy_equation estimate the normal component of the motion field? 
@@ -485,14 +511,14 @@ $
 where $rho$ is the albedo of the surface #footnote[The albedo of a surface is the ratio between the amount of light reflected by the surface and the amount of light incident on it.], $I$ is the direction and intensity of illumination, and $n$ is the unit normal to $S$ at $P$.
 
 Let us compute the total temporal derivative of both sides of the above equation.
-the only quantity that depends on time on the right hand side is the normal to the surface.
+The only quantity that depends on time on the right hand side is the normal to the surface.
 If the surface is moving relative to the camera with translational velocity $T$ and angular velocity $omega$, the orientation of the normal vector $n$ will change according to
 $
 (d n)/(d t) = -omega times n
 $
-where $times$ is the vector product. Therefore, we have
+where $times$ is the vector cross product. Therefore, we have
 $
-Delta E^T #text[*v*] + E_t = rho I^T (omega times n)
+Delta E^T bold("v") + E_t = rho I^T (omega times n)
 $
 then
 $
@@ -500,14 +526,160 @@ $
 $
 We conclude that, even under the simplifying assumption of Lambertian reflectance, the image brightness constancy equation yields the true normal component of the motion field (that is, $|Delta v|$ is identically $0$ for every possible surface) only for
 - purely translational motion 
-- any rigid motion such that the illumination direction is parallelo to the angular velocity
+- any rigid motion such that the illumination direction is parallel to the angular velocity
 When other factors are equal, the difference $Delta v$ decreases as the magnitude of the spatial gradient increases
 #remark[
 	Points with high spatial image gradient are the locations at which the motion field can be best estimated by the image brightness constancy equation.
 ]
 In general, $|Delta v|$ is unlikely to be identically zero.
 #remark[
-	The apparent motion of the image brightness is almost alway different from the motion field.
+	The apparent motion of the image brightness is almost always different from the motion field.
+	#figure(
+		cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+
+  let mf-color = rgb("#0055cc") // Blue: Motion Field
+  let of-color = rgb("#d9381e") // Red: Optical Flow
+
+  // =========================================================================
+  // CASE A: BARBER'S POLE (Rotating Cylinder)
+  // =========================================================================
+  group(name: "barber", {
+    let x0 = 0.8
+    let x1 = 2.8
+    let y0 = 1.0
+    let y1 = 4.4
+    let mid-x = (x0 + x1) / 2
+
+    // Cylinder body
+    rect((x0, y0), (x1, y1), fill: white, stroke: 1.2pt + black)
+
+    // Helical stripes
+    for sy in (1.1, 2.1, 3.1) {
+      line(
+        (x0, sy), (x1, sy + 0.8), (x1, sy + 1.2), (x0, sy + 0.4),
+        close: true, fill: luma(220), stroke: 0.6pt + luma(140)
+      )
+    }
+    rect((x0, y0), (x1, y1), stroke: 1.2pt + black)
+
+    // Rotation axis & angular velocity arrow
+    line((mid-x, y0 - 0.35), (mid-x, y1 + 0.6), stroke: (dash: "dashed", paint: luma(100), thickness: 0.8pt))
+    arc((mid-x - 0.45, y1 + 0.35), start: 190deg, stop: 350deg, radius: (0.45, 0.14), mark: (end: ">", size: 0.15), stroke: 1pt + black)
+    content((mid-x + 0.65, y1 + 0.38), $omega$)
+
+    // Motion Field vectors (horizontal)
+    for y in (1.7, 2.7, 3.7) {
+      line((mid-x, y), (mid-x + 0.85, y), stroke: 1.5pt + mf-color, mark: (end: ">", fill: mf-color, size: 0.16))
+    }
+
+    // Optical Flow vectors (vertical / apparent upward motion)
+    for y in (1.7, 2.7, 3.7) {
+      line((mid-x, y), (mid-x, y + 0.75), stroke: 1.5pt + of-color, mark: (end: ">", fill: of-color, size: 0.16))
+    }
+
+    // Side callouts
+    content((3.1, 3.55), anchor: "west", box(width: 4.5cm, align(left)[
+      #text(fill: mf-color, weight: "bold")[Motion Field: $bold(v)_m != bold(0)$] \
+      #text(fill: luma(60))[(horizontal physical motion)]
+    ]))
+
+    content((3.1, 2.0), anchor: "west", box(width: 4.5cm, align(left)[
+      #text(fill: of-color, weight: "bold")[Optical Flow: $bold(v)_"of" != bold(0)$] \
+      #text(fill: luma(60))[(apparent upward motion)]
+    ]))
+
+    // Bottom explanation box (anchored top-left so text never overflows top edge)
+    rect((0.3, -2.0), (7.6, 0.25), radius: 4pt, fill: luma(248), stroke: 0.7pt + luma(180))
+    content((0.5, 0.05), anchor: "north-west", box(width: 6.9cm, align(left)[
+      #set par(leading: 0.65em)
+      - Points rotate horizontally ($bold(v)_m$ horizontal)
+      - Aperture effect yields upward flow ($bold(v)_"of"$ vertical)
+      - *Result:* $bold(v)_m != bold(v)_"of"$
+    ]))
+  })
+
+  // Vertical divider
+  line((7.9, -2.1), (7.9, 5.1), stroke: (paint: luma(200), thickness: 0.8pt))
+
+  // =========================================================================
+  // CASE B: UNIFORM ROTATING SPHERE
+  // =========================================================================
+  group(name: "sphere", {
+    let cx = 11.2
+    let cy = 2.7
+    let r = 1.45
+
+    // Fixed light source (shifted slightly left so it doesn't touch sphere edge)
+    let lx = 8.85
+    let ly = 4.25
+    circle((lx, ly), radius: 0.18, fill: rgb("#ffcc00"), stroke: 0.8pt + orange)
+    for ang in (0deg, 45deg, -45deg, -90deg, 90deg, 135deg, -135deg, 180deg) {
+      line(
+        (lx + 0.24 * calc.cos(ang), ly + 0.24 * calc.sin(ang)),
+        (lx + 0.36 * calc.cos(ang), ly + 0.36 * calc.sin(ang)),
+        stroke: 0.8pt + orange
+      )
+    }
+    content((lx, ly - 0.75), align(center, text(fill: luma(60))[Fixed light\ source]))
+
+    // Sphere with stationary shading
+    circle(
+      (cx, cy), radius: r,
+      fill: gradient.radial(white, luma(220), luma(110), focal-center: (32%, 30%), center: (45%, 45%)),
+      stroke: 1.2pt + black
+    )
+
+    // Rotation axis & angular velocity arrow
+    line((cx, cy - r - 0.35), (cx, cy + r + 0.6), stroke: (dash: "dashed", paint: luma(100), thickness: 0.8pt))
+    arc((cx - 0.45, cy + r + 0.35), start: 190deg, stop: 350deg, radius: (0.45, 0.14), mark: (end: ">", size: 0.15), stroke: 1pt + black)
+    content((cx + 0.65, cy + r + 0.38), $omega$)
+
+    // Motion Field vectors
+    for (dy, len) in ((-0.75, 0.65), (0.0, 0.9), (0.75, 0.65)) {
+      line((cx, cy + dy), (cx + len, cy + dy), stroke: 1.5pt + mf-color, mark: (end: ">", fill: mf-color, size: 0.16))
+    }
+
+    // Zero Optical Flow point
+    circle((cx - 0.55, cy + 0.35), radius: 0.07, fill: of-color, stroke: none)
+    content((cx - 0.55, cy + 0.72), text(fill: of-color, weight: "bold")[$bold(v)_"of" = bold(0)$])
+
+    // Side callouts
+    content((12.9, 3.55), anchor: "west", box(width: 4.3cm, align(left)[
+      #text(fill: mf-color, weight: "bold")[Motion Field: $bold(v)_m != bold(0)$] \
+      #text(fill: luma(60))[(actual physical rotation)]
+    ]))
+
+    content((12.9, 2.0), anchor: "west", box(width: 4.3cm, align(left)[
+      #text(fill: of-color, weight: "bold")[Optical Flow: $bold(v)_"of" = bold(0)$] \
+      #text(fill: luma(60))[(static brightness, $partial I \/ partial t = 0$)]
+    ]))
+
+    // Bottom explanation box
+    rect((8.2, -2.0), (17.2, 0.25), radius: 4pt, fill: luma(248), stroke: 0.7pt + luma(180))
+    content((8.4, 0.05), anchor: "north-west", box(width: 8.6cm, align(left)[
+      #set par(leading: 0.65em)
+      - Every surface point rotates ($bold(v)_m != bold(0)$)
+      - Image irradiance stays static under fixed light ($partial I \/ partial t = 0$)
+      - *Result:* $bold(v)_"of" = bold(0)$, yet $bold(v)_m != bold(0)$
+    ]))
+  })
+
+  // =========================================================================
+  // MULTI-LINE BOTTOM LEGEND
+  // =========================================================================
+  rect((0.3, -3.75), (17.2, -2.35), radius: 4pt, fill: luma(245), stroke: 0.7pt + luma(180))
+
+  // Line 1: Motion Field
+  line((0.7, -2.75), (1.45, -2.75), stroke: 1.5pt + mf-color, mark: (end: ">", fill: mf-color, size: 0.16))
+  content((1.7, -2.75), anchor: "west")[*Motion Field* ($bold(v)_m$): 2D projection of 3D physical velocity]
+
+  // Line 2: Optical Flow
+  line((0.7, -3.28), (1.45, -3.28), stroke: 1.5pt + of-color, mark: (end: ">", fill: of-color, size: 0.16))
+  content((1.7, -3.28), anchor: "west")[*Optical Flow* ($bold(v)_"of"$): apparent motion of image brightness $I(x,y,t)$]
+
+})
+	)
 ]
 For this reason, we call the apparent motion an *optical flow*, and refer to to the techniques that estimate the motion field from the image brightness constancy equation as *optical flow techniques*.
 === Conclusions
@@ -540,18 +712,19 @@ Here we describe a differential technique  that gives good results in practice.
 The basic assumption is that the motion field is well approximated by a *constant* vector field, *v*, within any small region of the image plane.
 
 We first need to make two assumptions:
+#proposition[Assumptions for differential techniques][
 1. The image brightness constancy equation yields a good approximation of the normal component of the motion field.
-2. The motion field is well approximated by a constant vector field within any small patch of the image plane.
-Given assumption 1, for each point $p_i$ within a small $N times N$ patch $Q$ we can write
-$ (gradient E)^T #text[*v*] + E_t = 0 $
-where the spatial and temporal derivatives of the image brightness are computed at $p_1,dots,p_(N^2)$#footnote[A tipical size of "small patch" is $5 times 5$.]. 
-Therefore, the optical flow can be estimated within $Q$ as the constant vector $overline(#text[*v*])$ that minimizes the sum of squared errors:
+2. The motion field is well approximated by a constant vector field within any small patch of the image plane.]
+Given assumption 1, for each point $p_i$ within a small #footnote[A tipical size of "small patch" is $5 times 5$.] $N times N$ patch $Q$ we can write
+$ (gradient E)^T bold("v") + E_t = 0 $
+where the spatial and temporal derivatives of the image brightness are computed at $p_1,dots,p_(N^2)$. 
+Therefore, the optical flow can be estimated within $Q$ as the constant vector $overline(bold("v"))$ that minimizes the sum of squared errors:
 $
-Psi[#text[*v*]] = sum_(p_i in Q) [(gradient E)^T #text[*v*] + E_t]^2
+Psi[bold("v")] = sum_(p_i in Q) [(gradient E)^T bold("v") + E_t]^2
 $
 The solution to this least squares problem can be found by solving the linear system
 $
-A^T A #text[*v*] = A^T b
+A^T A bold("v") = A^T b
 $<eq:least_squares_system>
 The $i$-th row of $A in mat_(N^2 times 2)$ is the spatial image gradient at $p_i$:
 $
@@ -561,11 +734,11 @@ and $b$ is the $N^2$-dimensional vector of partial temporal derivatives of the i
 $
 b = -vec( E_t(p_1),dots,E_t (p_(N^2)))
 $<eq:matrix_b>
-THe least squares solution of the system of @eq:least_squares_system is given by
+The least squares solution of the system of @eq:least_squares_system is given by
 $
-overline(#text[*v*]) = (A^T A)^(-1) A^T b
+overline(bold("v")) = (A^T A)^(-1) A^T b
 $<eq:least_squares_solution>
-where $overline(#text[*v*])$ is the estimated motion field (optical flow) at the center of patch $Q$; by repeating this process for each image point we obtain a dense optical flow.
+where $overline(bold("v"))$ is the estimated motion field (optical flow) at the center of patch $Q$; by repeating this process for each image point we obtain a dense optical flow.
 #figure(
 pseudocode-list()[
 *ALGORITHM_CONSTANT_FLOW*
@@ -573,48 +746,61 @@ pseudocode-list()[
 + Let $Q$ be a square region of $N times N$ pixels.
 + $forall E_i in {E_1, E_2, dots, E_n}$
 	+ filter $E_i$ with a Gaussian filter with standard deviation $sigma_s$ (tipically $sigma_s = 1.5$ pixels) along each spatial dimension
-+ $forall E_i in {E_1, E_2, dots, E_n-1}$
++ $forall E_i in {E_1, E_2, dots, E_n}$
 	+ filter $E_i$ with a Gaussian filter with standard deviation $sigma_t$ (tipically $sigma_t = 1.5$ frames) along the temporal dimension
 	+ leave out the first and last $k$ frames of the sequence if the size of the temporal filter is $2k+1$ frames
 + $forall$ pixels in each image
+	+ consider the $N times N$ patch $Q$ centered at the pixel 
 	+ compute matrix $A$ and vector $b$ using @eq:matrix_A and @eq:matrix_b
 	+ compute the optical flow using @eq:least_squares_solution
-+ *Output*: dense optical flow field $overline(#text[*v*])$
-]
++ *Output*: dense optical flow field $overline(bold("v"))$
+],kind:"algorithm"
 )<alg:constant_flow>
 #remark[
 The purpose of spatial filtering is to attenuate noise in the estimation of the spatial image gradient; temporal filtering prevents aliasing in the time domain. For the implementation of the temporal filtering, imagine to stack the images one on top of the other, and filter sequences of pixels having the same coordinates. Note that the size of the temporal filter is linked to the maximum speed that can be “measured” by the algorithm.
 ]
-We can improve the algorithm proposed in @alg:constant_flow by observing that the error made by approximating th emotion field at $p$ with its estimate at the center of a patch increases with the distance of $p$ from the center itself. This suggests that we can weight the contribution of each pixel in the patch to the least squares problem according to its distance from the center of the patch. This leads to a weighted least squares formulation, where pixels closer to the center have a higher influence on the estimated motion field.
-If $W$ is the weight matrix, the solution $overline(#text[*v*])_w$ is given by $
-overline(#text[*v*])_w = (A^T W^2 A)^(-1) A^T W^2 b
+We can improve the algorithm proposed in @alg:constant_flow by making an observation. 
+#remark[The error made by approximating the emotion field at $p$ with its estimate at the center of a patch increases with the distance of $p$ from the center itself.]
+This suggests that we can weight the contribution of each pixel in the patch to the least squares problem according to its distance from the center of the patch. This leads to a weighted least squares formulation, where pixels closer to the center have a higher influence on the estimated motion field.
+If $W$ is the weight matrix, the solution $overline(bold("v"))_w$ is given by $
+overline(bold("v"))_w = (A^T W^2 A)^(-1) A^T W^2 b
 $
-where $
-A^T  A = mat(sum E^2_x, sum E_x E_y; sum E_x E_y, sum E^2_y)
-$<eq:matrix_A_transpose_A>
+==== Final remarks
+1. Please note that
+	$ A^T  A = mat(sum E^2_x, sum E_x E_y; sum E_x E_y, sum E^2_y)
+	 $<eq:matrix_A_transpose_A>
+	computed over an image region $Q$, is singular if and only if all the spatial gradients in $Q$ are null or parallel.
+
+	In this case the aperture problem cannot be solved, and the only
+	possibility is to pick the solution of minimum norm, that is, the normal flow.
+
+2. Notice that *CONSTANT_FLOW* gives good results because the spatial structure of the motion field of a rigid motion is well described by a low-degree polynomial in the image coordinates. 
+  
+	For this reason, the assumption of local constancy of the motion field over small image patches is quite effective.
 === Feature based techniques
 The second class of methods for estimating the motion field is formed by so-called matching techniques, which estimate the motion field at feature points only. The result is a sparse motion field. We start with a two-frame analysis (finding feature disparities between consecutive frames), then illustrate how tracking the motion of a feature across a long image sequence can improve the robustness of frame-to-frame matching.
-==== Two-frame methods
+==== Two-frame methods: Feature matching
 If motion analysis is restricted to two consecutive frames, the same matching methods can be used for stereo and motion.
 The point-matching method we describe is reminiscent of the CONSTANT_FLOW algorithm described in @alg:constant_flow, there, we looked at the matrix $A^T A$ of @eq:matrix_A_transpose_A, computed over small, square image regions and the features were
 the centers of those regions for which the smallest eigenvalue of $A^T A$ was larger than a threshold.
 The idea of our matching method is simple: compute the displacement of such feature points by iterating algorithm CONSTANT_FLOW.
 1. the uniform displacement of the square region $Q$ is estimated through CONSTANT_FLOW, and added to the current displacement estimate (initially set to 0)
-2. the patch $Q$ is warped according to the estimated flow. This means that $Q$ is displaced according to the estimated flow, and the resulting patch, $Q'$, is resampled in the pixel grid of frame $I_2$. If the estimated flow equals $(v_x, v_y)$, the gray value at pixel $(i, j)$ of $Q'$ can be obtained from the gray values of the pixels of $Q$ close to $(i — v_y, j — v_x)$.
+2. the patch $Q$ is warped according to the estimated flow. This means that $Q$ is displaced according to the estimated flow, and the resulting patch, $Q'$, is resampled in the pixel grid of frame $I_2$. If the estimated flow equals $(v_x, v_y)$, the gray value at pixel $(i, j)$ of $Q'$ can be obtained from the gray values of the pixels of $Q$ close to $(i - v_y, j - v_x)$.
 3. the first and second steps are iterated until a stopping criterion is met.
 
 #figure(
-	pseudocode-list()[
-		*ALGORITHM_FEATURE_POINT_MATCHING*
-		+ *Input*: two frames $I_1$ and $I_2$, corresponding feature points in both frames, and a fixed positive threshold $tau$.
-		+ Let $Q_1$, $Q_2$, and $Q'$ be $N times N$ image regions, and let $bold(d)$ be the unknown displacement of a feature point $bold(p)$, around which $Q_1$ is centered.
-		+ *For each feature point* $bold(p)$:
-			+ Set $bold(d) = 0$ and center $Q_1$ on $bold(p)$.
-			+ Estimate the displacement $bold(d)_0$ of $bold(p)$, the center of $Q_1$, using @eq:least_squares_solution. Update $bold(d) = bold(d) + bold(d)_0$.
-			+ Warp $Q_1$ according to $bold(d)_0$ to obtain $Q'$. Compute $S$, the sum of squared differences (SSD) between $Q'$ and the corresponding patch $Q_2$ in $I_2$.
-			+ If $S > tau$, set $Q_1 = Q'$ and repeat from step 2; otherwise, exit.
-		+ *Output*: an estimate of $bold(d)$ for each feature point.
-	]
+pseudocode-list()[*ALGORITHM_FEATURE_POINT_MATCHING* 
++ *Input*: two frames $I_1$ and $I_2$, corresponding feature points in both frames, and a fixed positive threshold $tau$.
++ Let $Q_1$, $Q_2$, and $Q'$ be $N times N$ image regions, and let $bold(d)$ be the unknown displacement of a feature point $bold(p)$, around which $Q_1$ is centered.
++ *For each feature point* $bold(p)$:
+	+ Set $bold(d) = 0$ and center $Q_1$ on $bold(p)$.
+	+ Estimate the displacement $bold(d)_0$ of $bold(p)$, the center of $Q_1$, using @eq:least_squares_solution.
+	+ Update $bold(d) = bold(d) + bold(d)_0$.
+	+ *Warp* $Q_1$ according to $bold(d)_0$ to obtain $Q'$. 
+	+ *Compute* $S$, the sum of squared differences (SSD) between $Q'$ and the corresponding patch $Q_2$ in $I_2$.
+	+ If $S > tau$, set $Q_1 = Q'$ and repeat from step 2; otherwise, exit.
++ *Output*: an estimate of $bold(d)$ for each feature point.
+],kind:"algorithm"
 )<alg:feature_point_matching>
 #remark[
 	In the smoothing stage and the warping stage you should consider a region larger than $Q_1$, this lets you iterate the procedure without introducing boundary effects.
@@ -635,12 +821,12 @@ A new frame of the image sequence is
 acquired and processed at each instant, $t_k = t_0 + k$, where $k$ is a natural number.
 The sampling interval is assumed $1$ for simplicity, and, more importantly, small enough to consider the motion of feature points from frame to frame linear.
 We consider only one feature point, $p_k = (x_k, y_k)$,
-in the frame acquired at instant $t_k$, moving with velocity $#text[*v*]_k = vec(v_(x,k), v_(y,k))$.
+in the frame acquired at instant $t_k$, moving with velocity $bold("v")_k = vec(v_(x,k), v_(y,k))$.
 We describe he motion on the image plane with the state vector $x_k = vec(x_k, y_k, v_(x,k), v_(y,k))$.
 Assuming a sufficiently small sampling
 interval (and therefore constant feature velocity between frames), we write the system model of the linear Kalman filter as
 $
-p_k &= p_(k-1) + v_(k-1) + xi_(k-1)\ #text[*v*]_k &= #text[*v*]_(k-1) + eta_(k-1)
+p_k &= p_(k-1) + bold("v")_(k-1) + xi_(k-1)\ bold("v")_k &= bold("v")_(k-1) + eta_(k-1)
 $
 where $xi_(k-1)$ and $eta_(k-1)$ are zero-mean, white, Gaussian random processes modelling the system noise. In terms of the state vector $x_k$:
 $
@@ -649,7 +835,7 @@ $
 $
 As to measurements, we assume that a fast feature extractor estimates $z_k$, the position of the feature point $p_k$, at every frame of a sequence. Therefore, the measurement model of the Kalman filter becomes
 $
-z_k= mat(1, 0, 0, 0; 0, 1, 0, 0) vec(p_k, #text[*v*]_k) + mu_k
+z_k= mat(1, 0, 0, 0; 0, 1, 0, 0) vec(p_k, bold("v")_k) + mu_k
 $
 with $mu_k$ a zero-mean, white, Gaussian random processes modelling the measurement
 noise.
@@ -662,7 +848,7 @@ Kalman filtering is based on the knowledge of the following:
 - the measurement model and the corresponding noise covariance matrix, $R_k$
 - the initial state estimate, $hat(x)_0$, and the corresponding covariance matrix, $P_0$
 Usually many of these are unknown
-
+=== Missing information and Data association
 #note[In the presence of several image features and multiple measurements, which observed measurements should be associated with which feature?]
 - *Missing information*
   Fortunately, this problem is not as bad as you could expect. The system model is usually unknown, but is assumed linear if the time sampling is fast enough. The measurement model is available, as we assume that feature positions are computed at each frame. A really critical parameter, instead, is the relative weight of model prediction and measurements expressed by the filter’s gain, $K_k$.
@@ -673,16 +859,96 @@ Usually many of these are unknown
 	Clearly, one aims at a balanced situation to achieve the greatest benefit from the integration of measurements and prediction. To achieve a balance, one can estimate $R_k$ on the basis of the information available on the measuring 	process, then scale the entries of $Q_k$, making them comparable with those of $R_k$
 - *Data association*
   
-  This is a nontrivial problem in general, as there may be many features to be tracked. Here, we just consider briefly the case of low clutter and multiple but noninterfering targets. Low clutter means that the likelihood of noisy features at each frame (e.g., false features, features appearing for one frame only) is low. Noninterfering targets means that feature paths do not intersect. In this case, the technique known as nearest neighbor data association (NNDA) is the most effective. NNDA just selects the measurement associated with the updated state nearest to the predicted state. It is good practice to measure the distance between states by means of the inverse of the state covariance matrix.
+  This is a nontrivial problem in general, as there may be many features to be tracked. Here, we just consider briefly the case of _low clutter_ and _multiple but noninterfering targets_. 
+	- _Low clutter_: Low clutter means that the likelihood of noisy features at each frame (e.g., false features, features appearing for one frame only) is low. 
+	- _Noninterfering targets_: Noninterfering targets means that feature paths do not intersect. In this case, the technique known as nearest neighbor data association (NNDA) is the most effective. NNDA just selects the measurement associated with the updated state nearest to the predicted state. It is good practice to measure the distance between states by means of the inverse of the state covariance matrix.
+		#let cross(pos, size: 0.08, stroke: 0.6pt + black) = {
+		cetz.draw.line((pos.at(0) - size, pos.at(1)), (pos.at(0) + size, pos.at(1)), stroke: stroke)
+		cetz.draw.line((pos.at(0), pos.at(1) - size), (pos.at(0), pos.at(1) + size), stroke: stroke)
+	}
+
+	#let dot(pos, radius: 0.045, fill: black) = {
+		cetz.draw.circle(pos, radius: radius, fill: fill, stroke: none)
+	}
+
+	#let panel-a = cetz.canvas(length: 1cm, {
+		import cetz.draw: *
+
+		// Bounding box
+		rect((0, 0), (5.0, 3.8), stroke: 0.7pt + black)
+
+		// Ellipse 1 (horizontal)
+		let p1 = (1.8, 3.05)
+		let m1 = (0.85, 3.12)
+		circle(p1, radius: (1.4, 0.42), stroke: 0.6pt + black)
+		dot(p1)
+		content((p1.at(0) + 0.12, p1.at(1)), [$bold(p)_1$], anchor: "west")
+		cross(m1)
+		content((m1.at(0) + 0.06, m1.at(1) - 0.04), [$bold(m)_1$], anchor: "north-west")
+
+		// Ellipse 2 (vertical)
+		let p2 = (3.65, 1.5)
+		let m2 = (3.55, 2.15)
+		circle(p2, radius: (1.0, 1.25), stroke: 0.6pt + black)
+		dot(p2)
+		content((p2.at(0) + 0.12, p2.at(1) - 0.06), [$bold(p)_2$], anchor: "north-west")
+		cross(m2)
+		content((m2.at(0) + 0.12, m2.at(1)), [$bold(m)_2$], anchor: "west")
+	})
+
+	#let panel-b = cetz.canvas(length: 1cm, {
+		import cetz.draw: *
+
+		// Bounding box
+		rect((0, 0), (5.0, 3.8), stroke: 0.7pt + black)
+
+		// Ellipse 1 (horizontal)
+		let p1 = (2.25, 2.48)
+		let m1 = (1.1, 2.55)
+		circle(p1, radius: (1.4, 0.42), stroke: 0.6pt + black)
+		dot(p1)
+		content((p1.at(0) + 0.04, p1.at(1) + 0.06), [$bold(p)_1$], anchor: "south-west")
+		cross(m1)
+		content((m1.at(0) + 0.08, m1.at(1) - 0.04), [$bold(m)_1$], anchor: "north-west")
+
+		// Ellipse 2 (vertical, intersecting)
+		let p2 = (2.7, 1.78)
+		let m2 = (2.48, 2.35)
+		circle(p2, radius: (1.0, 1.25), stroke: 0.6pt + black)
+		dot(p2)
+		content((p2.at(0) + 0.12, p2.at(1) - 0.06), [$bold(p)_2$], anchor: "north-west")
+		cross(m2)
+		content((m2.at(0) + 0.14, m2.at(1)), [$bold(m)_2$], anchor: "west")
+	})
+
+	#figure(
+		grid(
+			columns: 2,
+			column-gutter: 1.5em,
+			row-gutter: 0.6em,
+			align: center,
+			panel-a, panel-b,
+			[(a)], [(b)],
+		),
+		caption: [
+			(a) Disjoint search regions of two features, centered around the best position estimates $bold(p)_1, bold(p)_2$; the measurements $bold(m)_1, bold(m)_2$ are associated to the closest estimates. (b) If the search regions intersect, the minimum-distance criterion fails.
+		],
+	)
 
 === Using the motion field: 3-D motion and structure estimation
-In this section we estimate 3-D motion and structure from a sparse set of matched image features. If the average disparity between consecutive frames is small, the reconstruction can gain in stability and robustness from the time integration of long sequences of frames.
-If, on the contrary, the average disparity between frames is large, this problem can be dealt with in a stereo-like fashion, for example by means of the eight-point algorithm applied to pairs of frames.
+#definition[Structure and and motion estimation problem][
+	
+	Given the motion field estimated from an image sequence, compute the shape, or structure, of the visible objects, and their motion with respect to the viewing camera.]
+In this section we estimate 3-D motion and structure from a sparse set of matched image features. 
+- If the average disparity between consecutive frames is small, the reconstruction can gain in stability and robustness from the time integration of long sequences of frames.
+- If, on the contrary, the average disparity between frames is large, this problem can be dealt with in a stereo-like fashion, for example by means of the eight-point algorithm applied to pairs of frames.
 
 Of the many methods proposed in the literature for the former case, we have chosen the *factorization method*, which is *simple to implement* and gives very good (and *numerically stable*) results for objects viewed from rather large distances.
 In order to apply this method we need to make the following assumptions:
-1. The camera model is orthographic.
+#proposition[Assumptions for the factorization method][
+1. The camera model is orthographic #footnote[An orthographic camera model is one in which all rays are parallel to each other, and the image is formed by projecting the 3D points onto a 2D plane. This simplifies the mathematics involved in the factorization method.].
 2. The position of $n$ image points, corresponding to the scene points $P_1, P_2 ... P_n$, not all coplanar, have been tracked in $N$ frames, with $N >=3$.
+]
 #remark[
 Assumption 2 is equivalent to acquiring the entire sequence before starting any processing. This may or may not be acceptable depending on the application. Notice also that, since the camera model is orthographic, camera calibration can be altogether ignored if we accept to reconstruct the 3-D points only up to a scale factor.
 ]

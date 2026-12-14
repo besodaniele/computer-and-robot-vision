@@ -126,7 +126,7 @@ pseudocode-list()[
 	+ $forall x_i in X$ find the nearest neighbor $y_i in Y$.
 	+ find the optimal $R$ rotation and $t$ translation that minimizes $sum_(i=1)^N ||R x_i + t -y_i||^2_2$
 + *until* stopping criterion is met 
-],caption :"Iterative Closest Point (ICP) algorithm")
+],caption :"Iterative Closest Point (ICP) algorithm",kind:"algorithm")
 <alg:ICP>
 #remark[Notice that the ICP algorithm is a least square problem.]
 #figure(
@@ -282,7 +282,7 @@ We have to solve three problems when applying ICP:
 			+ $R = U "diag"(1, 1, dots, -1) V^T$
 		+ $t = mu_y - R mu_x$.
 		+ *Return* $R$, $t$
-	],caption:"Rigid transformation computed by SVD.")
+	],caption:"Rigid transformation computed by SVD.",kind:"algorithm")
 	#remark[The SVD approach is fast for $C in RR^(2 times 2)$ or $C in RR^(3 times 3)$, but it may not be for higher dimensions.]
 - We need to define a *stopping criterion* for the ICP algorithm. The most common stopping criteria are:
 	- The number of iterations exceeds a certain threshold.
@@ -297,7 +297,7 @@ We can make some *variations* to the ICP algorithm to make it better, for exampl
 - Weighting the correspondences based on the distance between the points
 - Rejecting outliers based on the distance between the points
 - Assigning an error metric to the current transformation, then minimize that metric.
-One *problem* of the base ICP algorithm is that it could find multiple correspondences for a single point, therefore it does not define a bijection between the two shapes. We can solve this by not minimizing the euclidean distance between the points, but by minimizing the distance between the points and the tangent planes of the shapes. This way we can find a bijection between the two shapes.
+One *problem* of the base ICP algorithm is that it could find multiple correspondences for a single point, therefore it does not define a bijection between the two shapes. We can solve this by not minimizing the euclidean distance between the points, but by minimizing the distance between the points and the *tangent planes* of the shapes. This way we can find a bijection between the two shapes.
 $ sum_(i=1)^N d(R x_i + t, P(y_i)) = sum_(i=1)^N ((R x_i + t,P(y_i)^T)n_(y_i))^2 $
 === Non-rigid matching
 We can also match non-rigid shapes, for example we can match two human bodies in different poses. In this case we need to find a non-rigid transformation that aligns the two shapes. This means we have to find a semantic correspondence between the two shapes, for example we need to find the correspondence between the left arm of one shape and the left arm of the other shape. We can use a feature-based approach to find the correspondences between the two shapes.
@@ -720,7 +720,7 @@ In this section we show the main steps of the SFM pipeline:
 	 If one point is observed in multiple images, we can refine the 3D point position and camera parameters by *minimizing the reprojection error* across all images and all points.
 	 This is called bundle adjustment because we are calculating the lines passing trough the points to the point in 3D space corresponding to the 2D points in the images.
 
-	 We typically use a non-linear optimization process that simultaneously refines both 3D points and camera parameters (typically the extrinsics).
+	 We typically use a *non-linear optimization* process that simultaneously refines both 3D points and camera parameters (typically the extrinsics).
 
 == SLAM
 SLAM (Simultaneous Localization and Mapping) is a technique used in robotics and computer vision to *build a map of an unknown environment* while simultaneously* keeping track of the robot's location* within that environment. It is particularly useful for autonomous navigation in dynamic or previously unexplored areas.
@@ -939,7 +939,7 @@ Some of the paradigms used to solve SLAM are:
 - Fast SLAM
 - Graph-based SLAM, based on least squares minimization algorithm (which will be seen later)
 We can separate SLAM methods using axes of classification:
-1. *Temporal horizon*: *Online* SLAM methods process data in real-time, while *offline* methods process data after it has been collected.
+1. *Temporal horizon*: *Online* SLAM methods process data in real-time, while *full* methods process data after it has been collected.
 2. *Mathematical engine*: SLAM methods can be based on different mathematical engines, *recursive filters* or *graph-based* optimization.
 3. *Map representation*: SLAM methods can use different map representations, *sparse landmarks* of *occupancy grid*.
 4. *Sensor modality*: SLAM methods can use different sensors, *Visual SLAM* (camera) or *non visual SLAM* (Lidar, Radar, Sonar, IMU).
